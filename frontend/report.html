@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports & Marksheet — JeevaTrack SIS</title>
+  <meta name="description" content="Generate student marksheets, view toppers, and download printable result reports in JeevaTrack." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printable-marksheet, #printable-marksheet * { visibility: visible; }
+      #printable-marksheet { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <h2>JeevaTrack</h2>
+      <p>Student Info System</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="students.html" class="nav-item" data-page="students"><span class="nav-icon">👨‍🎓</span> Students</a>
+      <a href="results.html" class="nav-item" data-page="results"><span class="nav-icon">📊</span> Results</a>
+      <a href="report.html" class="nav-item active" data-page="reports"><span class="nav-icon">📋</span> Reports</a>
+      <div class="nav-label" style="margin-top:16px;">Admin Tools</div>
+      <a href="users.html" class="nav-item" data-page="users"><span class="nav-icon">🔑</span> User Logins</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="padding:12px 16px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:10px;">
+        <div style="color:rgba(255,255,255,0.4);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Logged in as</div>
+        <div id="sidebar-user" style="color:#fff;font-weight:700;font-size:15px;margin-top:2px;">—</div>
+        <div id="sidebar-role" style="color:var(--accent);font-size:12px;font-weight:600;margin-top:1px;">—</div>
+      </div>
+      <button onclick="logout()" class="btn btn-danger" style="width:100%;justify-content:center;font-size:14px;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📋 Reports & Marksheet</h1>
+        <p class="page-subtitle">Generate printable result reports and view top performers</p>
+      </div>
+    </div>
+
+    <!-- Two-column layout -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;">
+
+      <!-- Marksheet Generator -->
+      <div class="card">
+        <h2 style="font-size:16px;margin:0 0 20px;">📄 Generate Marksheet</h2>
+        <form id="marksheet-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="report-reg">Student Reg. No. or Name *</label>
+            <input type="text" id="report-reg" class="form-control" placeholder="e.g. 2024CS001 or John" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="report-year">Academic Year</label>
+            <input type="text" id="report-year" class="form-control" placeholder="e.g. 2024-25 (leave blank for all)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="report-exam-type">Exam Type</label>
+            <select id="report-exam-type" class="form-control">
+              <option value="Final">Final</option>
+              <option value="Internal">Internal</option>
+              <option value="External">External</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            🔍 Generate Marksheet
+          </button>
+        </form>
+      </div>
+
+      <!-- Topper Search -->
+      <div class="card">
+        <h2 style="font-size:16px;margin:0 0 20px;">🏆 View Department Toppers</h2>
+        <form id="topper-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="topper-dept">Department *</label>
+            <select id="topper-dept" class="form-control" required>
+              <option value="">Select Department</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Civil">Civil</option>
+              <option value="Electrical">Electrical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topper-sem">Semester *</label>
+            <select id="topper-sem" class="form-control" required>
+              <option value="">Select Semester</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topper-year">Academic Year</label>
+            <input type="text" id="topper-year" class="form-control" placeholder="e.g. 2024-25 (optional)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topper-exam-type">Exam Type</label>
+            <select id="topper-exam-type" class="form-control">
+              <option value="Final">Final</option>
+              <option value="Internal">Internal</option>
+              <option value="External">External</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-warning" style="width:100%;justify-content:center;">
+            🏆 Find Toppers
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Grade Legend -->
+    <div class="card" style="margin-bottom:24px;">
+      <h2 style="font-size:14px;margin:0 0 14px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Grade Scale</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <span class="badge badge-purple">O — Outstanding (≥90%)</span>
+        <span class="badge badge-green">A+ — Excellent (≥80%)</span>
+        <span class="badge badge-cyan">A — Very Good (≥70%)</span>
+        <span class="badge badge-blue">B+ — Good (≥60%)</span>
+        <span class="badge badge-yellow">B — Above Avg (≥50%)</span>
+        <span class="badge badge-orange">C — Average (≥40%)</span>
+        <span class="badge badge-red">F — Fail (&lt;40%)</span>
+      </div>
+    </div>
+
+    <!-- Marksheet Actions (hidden until generated) -->
+    <div id="marksheet-actions" class="hidden no-print" style="margin-bottom:16px;">
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-primary" onclick="printMarksheet()">🖨️ Print Marksheet</button>
+        <button class="btn btn-success" onclick="downloadPDF()">📥 Download PDF</button>
+      </div>
+    </div>
+
+    <!-- Marksheet Display -->
+    <div id="marksheet-container" class="hidden"></div>
+
+    <!-- Topper Display -->
+    <div id="topper-container" class="hidden"></div>
+
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/report.js"></script>
+</body>
+</html>

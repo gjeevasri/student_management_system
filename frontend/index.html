@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — JeevaTrack Student Information System</title>
+  <meta name="description" content="Secure login portal for JeevaTrack Student Information & Result Management System. Admin and student access." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .floating-shapes span {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    .floating-shapes span:nth-child(1)  { width: 80px;  height: 80px;  left: 10%; animation-duration: 8s;  animation-delay: 0s; }
+    .floating-shapes span:nth-child(2)  { width: 50px;  height: 50px;  left: 30%; animation-duration: 12s; animation-delay: 2s; }
+    .floating-shapes span:nth-child(3)  { width: 120px; height: 120px; left: 60%; animation-duration: 9s;  animation-delay: 4s; }
+    .floating-shapes span:nth-child(4)  { width: 60px;  height: 60px;  left: 80%; animation-duration: 15s; animation-delay: 1s; }
+    .floating-shapes span:nth-child(5)  { width: 90px;  height: 90px;  left: 45%; animation-duration: 11s; animation-delay: 3s; }
+
+    .creator-box {
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(148,163,184,0.2);
+      padding: 10px 14px;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      animation: breathe 3s ease-in-out infinite alternate;
+      transition: all 0.3s ease;
+    }
+    @keyframes breathe {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); border-color: rgba(148,163,184,0.2); transform: translateY(0); }
+      100% { box-shadow: 0 4px 20px rgba(56, 189, 248, 0.2); border-color: rgba(56,189,248,0.4); transform: translateY(-3px); }
+    }
+    .creator-box:hover {
+      background: rgba(255,255,255,0.9);
+      border-color: rgba(56,189,248,0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="floating-shapes">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="login-card">
+      <!-- Logo -->
+      <div class="login-logo">🎓</div>
+      <div style="text-align:center;margin-bottom:32px;">
+        <h1 style="font-size:26px;font-weight:800;color:#1e293b;margin:0 0 6px;">JeevaTrack</h1>
+        <p style="color:#64748b;font-size:14px;margin:0;">Student Information & Result Management</p>
+      </div>
+
+      <!-- Error Message -->
+      <div id="login-error" class="hidden" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px 16px;border-radius:10px;font-size:14px;margin-bottom:20px;"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="username">👤 Username</label>
+          <input type="text" id="username" class="form-control" placeholder="Enter your username" autocomplete="username" required />
+        </div>
+
+        <div class="form-group" style="position:relative;">
+          <label class="form-label" for="password">🔒 Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required style="padding-right:44px;" />
+          <button type="button" id="toggle-password" style="position:absolute;right:12px;bottom:11px;background:none;border:none;cursor:pointer;font-size:18px;">👁️</button>
+        </div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:16px;margin-top:8px;">
+          🔓 Sign In
+        </button>
+      </form>
+
+      <div class="divider"></div>
+
+      <!-- Demo Credentials -->
+      <div style="text-align:center;">
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Demo Accounts</p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button class="demo-btn btn btn-ghost btn-sm" data-user="admin" style="font-size:12px;">
+            🛡️ Admin Login
+          </button>
+          <button class="demo-btn btn btn-ghost btn-sm" data-user="student1" style="font-size:12px;">
+            👨‍🎓 Student Login
+          </button>
+        </div>
+        <p style="font-size:11px;color:#cbd5e1;margin-top:10px;">Click to auto-fill · Password: <strong>password</strong></p>
+      </div>
+
+      <!-- Creator footer -->
+      <div style="text-align:center;margin-top:24px;padding-top:16px;border-top:1px dashed #e2e8f0;">
+        <p style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Project Creators</p>
+        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <div class="creator-box" style="flex:1;display:flex;flex-direction:column;align-items:center;min-width:140px;">
+            <span style="background:linear-gradient(135deg,#38bdf8,#818cf8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;font-size:14px;">Jeeva sri G</span>
+            <span style="font-size:10px;font-weight:600;color:#64748b;margin-top:3px;text-transform:uppercase;letter-spacing:0.05em;">Backend Dev</span>
+          </div>
+          <div class="creator-box" style="flex:1;display:flex;flex-direction:column;align-items:center;min-width:140px;animation-delay:1.5s;">
+            <span style="background:linear-gradient(135deg,#34d399,#10b981);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;font-size:14px;">Sri Harini R</span>
+            <span style="font-size:10px;font-weight:600;color:#64748b;margin-top:3px;text-transform:uppercase;letter-spacing:0.05em;">Frontend Dev</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

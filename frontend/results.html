@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results — JeevaTrack SIS</title>
+  <meta name="description" content="Enter and manage student exam results in JeevaTrack. Search students, enter marks by subject, exam type, and academic year." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    #student-search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      z-index: 100;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <h2>JeevaTrack</h2>
+      <p>Student Info System</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item" data-page="dashboard"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="students.html" class="nav-item" data-page="students"><span class="nav-icon">👨‍🎓</span> Students</a>
+      <a href="results.html" class="nav-item active" data-page="results"><span class="nav-icon">📊</span> Results</a>
+      <a href="report.html" class="nav-item" data-page="reports"><span class="nav-icon">📋</span> Reports</a>
+      <div class="nav-label" style="margin-top:16px;">Admin Tools</div>
+      <a href="users.html" class="nav-item" data-page="users"><span class="nav-icon">🔑</span> User Logins</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="padding:12px 16px;border-radius:10px;background:rgba(255,255,255,0.06);margin-bottom:10px;">
+        <div style="color:rgba(255,255,255,0.4);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Logged in as</div>
+        <div id="sidebar-user" style="color:#fff;font-weight:700;font-size:15px;margin-top:2px;">—</div>
+        <div id="sidebar-role" style="color:var(--accent);font-size:12px;font-weight:600;margin-top:1px;">—</div>
+      </div>
+      <button onclick="logout()" class="btn btn-danger" style="width:100%;justify-content:center;font-size:14px;">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">📊 Result Entry</h1>
+        <p class="page-subtitle">Search a student and enter their exam marks</p>
+      </div>
+      <button id="add-subject-btn" class="btn btn-accent">📚 Manage Subjects</button>
+    </div>
+
+    <!-- Student Search -->
+    <div class="card" style="margin-bottom:24px;">
+      <h2 style="font-size:16px;margin:0 0 16px;">🔍 Find Student</h2>
+      <div id="student-search-wrapper" style="position:relative;max-width:480px;">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="student-search" class="form-control" placeholder="Search by name or registration number..." autocomplete="off" />
+        </div>
+        <div id="student-search-results" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- Selected Student Profile -->
+    <div id="student-profile" class="student-card hidden" style="margin-bottom:24px;">
+      <div class="student-avatar" id="profile-avatar">?</div>
+      <div>
+        <h2 style="margin:0;font-size:20px;font-weight:800;" id="profile-name">—</h2>
+        <p style="margin:4px 0 0;opacity:0.85;font-size:14px;">
+          <span id="profile-reg"></span> &nbsp;·&nbsp;
+          <span id="profile-dept"></span> &nbsp;·&nbsp;
+          <span id="profile-sem"></span>
+        </p>
+        <p style="margin:4px 0 0;opacity:0.7;font-size:13px;" id="profile-email"></p>
+      </div>
+      <div style="margin-left:auto;">
+        <a id="view-marksheet-link" href="report.html" class="btn" style="background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.3);">📋 View Marksheet</a>
+      </div>
+    </div>
+
+    <!-- Result Entry Form -->
+    <div id="result-form-section" class="hidden" style="margin-bottom:24px;">
+      <div class="card">
+        <h2 style="font-size:16px;margin:0 0 20px;">➕ Add / Edit Result</h2>
+        <form id="result-form" novalidate>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" for="subject_id">Subject *</label>
+              <select id="subject_id" class="form-control" required>
+                <option value="">-- Select Subject --</option>
+              </select>
+              <div id="max-marks-display" style="font-size:12px;color:var(--accent);margin-top:4px;font-weight:600;"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exam_type">Exam Type *</label>
+              <select id="exam_type" class="form-control" required>
+                <option value="">-- Select Type --</option>
+                <option value="Internal">Internal</option>
+                <option value="External">External</option>
+                <option value="Final">Final</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="marks_obtained">Marks Obtained *</label>
+              <input type="number" id="marks_obtained" class="form-control" placeholder="e.g. 75" min="0" step="0.5" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="academic_year">Academic Year *</label>
+              <input type="text" id="academic_year" class="form-control" placeholder="e.g. 2024-25" pattern="\d{4}-\d{2,4}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exam_date">Exam Date</label>
+              <input type="date" id="exam_date" class="form-control" />
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;margin-top:8px;">
+            <button type="submit" id="submit-result-btn" class="btn btn-primary">➕ Add Result</button>
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('result-form').reset();editingResultId=null;document.getElementById('submit-result-btn').textContent='➕ Add Result';document.getElementById('max-marks-display').textContent='';">✕ Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results Table -->
+    <div id="results-section" class="hidden">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="flex-between" style="padding:20px 24px;border-bottom:2px solid var(--border);">
+          <h2 style="font-size:16px;margin:0;">📋 Entered Results</h2>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select id="filter-year" class="form-control" style="width:auto;">
+              <option value="">All Years</option>
+              <option value="2024-25">2024-25</option>
+              <option value="2023-24">2023-24</option>
+              <option value="2022-23">2022-23</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper" style="border-radius:0;border:none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Subject Code</th>
+                <th>Subject Name</th>
+                <th>Exam Type</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted);">Search for a student to view results.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Management Table (collapsible) -->
+    <div style="margin-top:32px;" id="subjects-section">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="flex-between" style="padding:20px 24px;border-bottom:2px solid var(--border);">
+          <h2 style="font-size:16px;margin:0;">📚 All Subjects</h2>
+        </div>
+        <div class="table-wrapper" style="border-radius:0;border:none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th><th>Subject Name</th><th>Department</th><th>Semester</th><th>Max Marks</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="subjects-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Loading subjects...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Subject Modal -->
+<div class="modal-overlay" id="subject-modal">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>📚 Add New Subject</h3>
+      <button class="modal-close" onclick="closeModal('subject-modal')">✕</button>
+    </div>
+    <form id="subject-form" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="sub_code">Subject Code *</label>
+          <input type="text" id="sub_code" class="form-control" placeholder="e.g. CS301" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub_name">Subject Name *</label>
+          <input type="text" id="sub_name" class="form-control" placeholder="e.g. Data Structures" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub_dept">Department *</label>
+          <select id="sub_dept" class="form-control" required>
+            <option value="">Select Department</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Civil">Civil</option>
+            <option value="Electrical">Electrical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub_sem">Semester *</label>
+          <select id="sub_sem" class="form-control" required>
+            <option value="">Select Semester</option>
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5">5</option><option value="6">6</option>
+            <option value="7">7</option><option value="8">8</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub_max">Max Marks</label>
+          <input type="number" id="sub_max" class="form-control" value="100" min="1" max="200" />
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('subject-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">💾 Add Subject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/results.js"></script>
+</body>
+</html>
